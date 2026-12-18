@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LKPD Matematika Kelas 3: Garis & Pengukuran Panjang</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --px-per-cm: 38px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Mathematical overline/ray/line symbols */
+    .math-sym {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-weight: 600;
+    }
+    .math-sym svg {
+      display: block;
+      margin-bottom: -2px;
+    }
+
+    /* Draggable Virtual Ruler */
+    #virtual-ruler {
+      position: fixed;
+      z-index: 50;
+      width: 618px; /* 15 cm * 38px = 570px + 48px padding */
+      transform-origin: 24px 30px; /* Rotate accurately around the 0 cm mark on the ruler edge */
+      user-select: none;
+      touch-action: none;
+      transition: none;
+      will-change: transform, left, top;
+      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.18));
+    }
+
+    #ruler-rotate-handle {
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: #0284c7;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      touch-action: none;
+    }
+    #ruler-rotate-handle:hover {
+      background: #0369a1;
+    }
+    #ruler-rotate-handle:active {
+      cursor: grabbing;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .ruler-body {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 249, 0.88) 100%);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid #64748b;
+      border-radius: 6px;
+      cursor: grab;
+    }
+    .ruler-body:active {
+      cursor: grabbing;
+    }
+
+    /* Canvas styling */
+    .draw-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+    }
+
+    /* Validation States */
+    .input-correct {
+      border-color: #16a34a !important;
+      background-color: #f0fdf4 !important;
+      color: #166534 !important;
+    }
+    .input-wrong {
+      border-color: #dc2626 !important;
+      background-color: #fef2f2 !important;
+      color: #991b1b !important;
+    }
+    .option-correct {
+      border-color: #16a34a !important;
+      background-color: #dcfce7 !important;
+      color: #14532d !important;
+    }
+    .option-wrong {
+      border-color: #dc2626 !important;
+      background-color: #fee2e2 !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Custom Print Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print,
+      #virtual-ruler,
+      .toolbar-panel,
+      .bring-ruler-btn {
+        display: none !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      .section-block {
+        break-inside: auto;
+      }
+      header {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 0 12px 0 !important;
+        margin-bottom: 16px !important;
+        border-bottom: 2px solid #334155 !important;
+      }
+      input[type="text"],
+      input[type="number"] {
+        border: 1px solid #94a3b8 !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-24">
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Header (Scrolls naturally, NOT sticky/fixed) -->
+    <header class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mb-8">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 border-b border-slate-100 pb-5 mb-5">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 mb-2">
+            Matematika Kelas 3 SD
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            Garis, Sinar Garis, Ruas Garis &amp; Pengukuran Panjang
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Lembar Kerja Peserta Didik (LKPD) Interaktif — Skala presisi: <span class="font-medium text-slate-700">1 cm = 38 px</span>
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-2 no-print">
+          <button id="toggle-ruler-btn" onclick="toggleRuler()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-sky-600 text-white hover:bg-sky-700 transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M6 7v4m3-4v2m3-2v4m3-4v2m3-2v4M3 7v10m18-10v10"/></svg>
+            <span id="toggle-ruler-text">Tampilkan Penggaris</span>
+          </button>
+          <button onclick="checkAllAnswers()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Cek Jawaban
+          </button>
+          <button onclick="toggleAnswerKey()" id="btn-answer-key" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition border border-slate-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            Kunci Jawaban
+          </button>
+          <button onclick="resetAllAnswers()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 hover:bg-slate-50 transition border border-slate-200">
+            Reset
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Cetak PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Student Info & Score Summary -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+        <div class="sm:col-span-2 flex flex-col sm:flex-row gap-3">
+          <div class="flex-1">
+            <label for="student-name" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Lengkap</label>
+            <input id="student-name" type="text" placeholder="Tulis namamu di sini..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
+          </div>
+          <div class="w-full sm:w-32">
+            <label for="student-class" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Kelas</label>
+            <input id="student-class" type="text" value="3 SD" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
+          </div>
+        </div>
+        <div id="score-box" class="hidden bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Skor Sementara</p>
+            <p id="score-text" class="text-lg font-bold text-slate-900">0 / 0</p>
+          </div>
+          <span id="score-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">Semangat!</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         1. RINGKASAN MATERI
+    =========================================== -->
+    <section class="section-block mb-10">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-bold text-sm">1</span>
+        <h2 class="text-xl font-bold text-slate-800">Ringkasan Materi</h2>
+      </div>
+
+      <!-- Jenis-jenis Garis -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+        <!-- Sinar Garis -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="h-16 flex items-center justify-center bg-slate-50 rounded-xl mb-3">
+            <svg width="200" height="48" viewBox="0 0 200 48">
+              <line x1="25" y1="20" x2="175" y2="20" stroke="#0f172a" stroke-width="2.5" />
+              <polygon points="182,20 170,14 170,26" fill="#0f172a" />
+              <circle cx="25" cy="20" r="4" fill="#0f172a" />
+              <circle cx="135" cy="20" r="4" fill="#0f172a" />
+              <text x="20" y="40" font-size="14" font-weight="700" fill="#1e293b">A</text>
+              <text x="130" y="40" font-size="14" font-weight="700" fill="#1e293b">B</text>
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-800 mb-1">Sinar Garis</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Sinar garis AB, disimbolkan dengan
+            <span class="math-sym">
+              <svg width="26" height="8" viewBox="0 0 26 8"><line x1="1" y1="4" x2="21" y2="4" stroke="#0f172a" stroke-width="1.3"/><polygon points="25,4 19,1 19,7" fill="#0f172a"/></svg>
+              <span>AB</span>
+            </span>.
+            Hanya dapat diperpanjang ke satu sisi.
+          </p>
+        </div>
+
+        <!-- Garis -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="h-16 flex items-center justify-center bg-slate-50 rounded-xl mb-3">
+            <svg width="200" height="48" viewBox="0 0 200 48">
+              <line x1="25" y1="20" x2="175" y2="20" stroke="#0f172a" stroke-width="2.5" />
+              <polygon points="18,20 30,14 30,26" fill="#0f172a" />
+              <polygon points="182,20 170,14 170,26" fill="#0f172a" />
+              <circle cx="62" cy="20" r="4" fill="#0f172a" />
+              <circle cx="138" cy="20" r="4" fill="#0f172a" />
+              <text x="57" y="40" font-size="14" font-weight="700" fill="#1e293b">C</text>
+              <text x="133" y="40" font-size="14" font-weight="700" fill="#1e293b">D</text>
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-800 mb-1">Garis</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Garis CD, disimbolkan dengan
+            <span class="math-sym">
+              <svg width="28" height="8" viewBox="0 0 28 8"><line x1="5" y1="4" x2="23" y2="4" stroke="#0f172a" stroke-width="1.3"/><polygon points="1,4 7,1 7,7" fill="#0f172a"/><polygon points="27,4 21,1 21,7" fill="#0f172a"/></svg>
+              <span>CD</span>
+            </span>.
+            Dapat diperpanjang ke kedua sisi.
+          </p>
+        </div>
+
+        <!-- Ruas Garis -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="h-16 flex items-center justify-center bg-slate-50 rounded-xl mb-3">
+            <svg width="200" height="48" viewBox="0 0 200 48">
+              <line x1="30" y1="20" x2="170" y2="20" stroke="#0f172a" stroke-width="2.5" />
+              <circle cx="30" cy="20" r="4" fill="#0f172a" />
+              <circle cx="170" cy="20" r="4" fill="#0f172a" />
+              <text x="25" y="40" font-size="14" font-weight="700" fill="#1e293b">K</text>
+              <text x="165" y="40" font-size="14" font-weight="700" fill="#1e293b">L</text>
+            </svg>
+          </div>
+          <h3 class="font-bold text-slate-800 mb-1">Ruas Garis</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Ruas garis KL, disimbolkan dengan
+            <span class="math-sym">
+              <svg width="22" height="6" viewBox="0 0 22 6"><line x1="1" y1="3" x2="21" y2="3" stroke="#0f172a" stroke-width="1.5"/></svg>
+              <span>KL</span>
+            </span>.
+            Memiliki panjang tertentu / tetap.
+          </p>
+        </div>
+      </div>
+
+      <!-- Sifat Garis & Gabungan -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="h-20 flex items-center justify-center bg-slate-50 rounded-xl mb-3">
+            <svg width="200" height="50" viewBox="0 0 200 50">
+              <line x1="25" y1="20" x2="175" y2="20" stroke="#0f172a" stroke-width="2.5" />
+              <circle cx="25" cy="20" r="4" fill="#0f172a" />
+              <circle cx="175" cy="20" r="4" fill="#0f172a" />
+              <text x="20" y="40" font-size="14" font-weight="700" fill="#1e293b">P</text>
+              <text x="170" y="40" font-size="14" font-weight="700" fill="#1e293b">Q</text>
+            </svg>
+          </div>
+          <p class="text-sm text-slate-600">
+            Dua titik berbeda (P dan Q) hanya dapat dilukis dengan <strong>satu ruas garis lurus</strong> (<span class="font-semibold text-slate-800">PQ</span>).
+          </p>
+        </div>
+
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="h-20 flex items-center justify-center bg-slate-50 rounded-xl mb-3">
+            <svg width="200" height="65" viewBox="0 0 200 65">
+              <path d="M 25 48 Q 100 -5 175 48" fill="none" stroke="#16a34a" stroke-width="2.5" />
+              <path d="M 25 48 Q 100 12 175 48" fill="none" stroke="#dc2626" stroke-width="2.5" />
+              <path d="M 25 48 Q 100 28 175 48" fill="none" stroke="#2563eb" stroke-width="2.5" />
+              <circle cx="25" cy="48" r="4" fill="#0f172a" />
+              <circle cx="175" cy="48" r="4" fill="#0f172a" />
+              <text x="18" y="62" font-size="13" font-weight="700" fill="#1e293b">E</text>
+              <text x="170" y="62" font-size="13" font-weight="700" fill="#1e293b">F</text>
+            </svg>
+          </div>
+          <p class="text-sm text-slate-600">
+            Dua titik berbeda (E dan F) dapat dilukis dengan <strong>berbagai garis lengkung</strong> (tak hingga banyaknya).
+          </p>
+        </div>
+
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="h-20 flex items-center justify-center bg-slate-50 rounded-xl mb-3">
+            <svg width="200" height="65" viewBox="0 0 200 65">
+              <polyline points="25,18 65,48 100,18 135,48 175,18" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+              <text x="20" y="13" font-size="12" font-weight="700" fill="#1e293b">P</text>
+              <text x="61" y="62" font-size="12" font-weight="700" fill="#1e293b">K</text>
+              <text x="97" y="13" font-size="12" font-weight="700" fill="#1e293b">L</text>
+              <text x="130" y="62" font-size="12" font-weight="700" fill="#1e293b">M</text>
+              <text x="170" y="13" font-size="12" font-weight="700" fill="#1e293b">Q</text>
+            </svg>
+          </div>
+          <p class="text-sm text-slate-600">
+            Gambar zig-zag bukan garis lengkung, melainkan gabungan <strong>4 ruas garis</strong>: PK, KL, LM, dan MQ.
+          </p>
+        </div>
+      </div>
+
+      <!-- Cara Menggunakan Penggaris -->
+      <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <h3 class="font-bold text-slate-800 mb-3">Cara Menggunakan Penggaris untuk Mengukur Ruas Garis</h3>
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-50 p-4 rounded-xl">
+            <p class="text-sm text-slate-700">
+              <strong>1.</strong> Tempatkan titik <strong>0 (nol)</strong> penggaris tepat di bawah titik <strong>A</strong>. Titik <strong>B</strong> sejajar dengan angka <strong>5</strong>. Jadi, panjang ruas garis AB = <strong>5 cm</strong>.
+            </p>
+            <div class="overflow-x-auto" id="ex-ruler-1"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-50 p-4 rounded-xl">
+            <p class="text-sm text-slate-700">
+              <strong>2.</strong> Panjang ruas garis MN adalah <strong>5 cm dan 5 mm</strong>. Karena 5 mm = 0,5 cm, maka panjang MN = <strong>5,5 cm</strong>.
+            </p>
+            <div class="overflow-x-auto" id="ex-ruler-2"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-50 p-4 rounded-xl">
+            <p class="text-sm text-slate-700">
+              <strong>3.</strong> Panjang ruas garis PQ adalah <strong>3 cm dan 7 mm</strong>. Karena 7 mm = 0,7 cm, maka panjang PQ = <strong>3,7 cm</strong>.
+            </p>
+            <div class="overflow-x-auto" id="ex-ruler-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. BAGIAN A: PILIHAN GANDA
+    =========================================== -->
+    <section class="section-block mb-10">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-bold text-sm">A</span>
+        <h2 class="text-xl font-bold text-slate-800">Pilih Jawaban yang Benar</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- A1 -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm" data-mc="a1" data-answer="b">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="font-bold text-slate-800">1.</span>
+            <svg width="160" height="36" viewBox="0 0 160 36">
+              <line x1="18" y1="14" x2="142" y2="14" stroke="#0f172a" stroke-width="2.5" />
+              <circle cx="18" cy="14" r="3.5" fill="#0f172a" />
+              <circle cx="142" cy="14" r="3.5" fill="#0f172a" />
+              <text x="14" y="32" font-size="13" font-weight="700" fill="#1e293b">K</text>
+              <text x="138" y="32" font-size="13" font-weight="700" fill="#1e293b">L</text>
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-slate-700 mb-3"><strong>KL</strong> adalah ....</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a1" value="a" class="accent-sky-600" /> a. Garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a1" value="b" class="accent-sky-600" /> b. Ruas garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a1" value="c" class="accent-sky-600" /> c. Sinar garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a1" value="d" class="accent-sky-600" /> d. Kurva/lengkung
+            </label>
+          </div>
+        </div>
+
+        <!-- A2 -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm" data-mc="a2" data-answer="c">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="font-bold text-slate-800">2.</span>
+            <svg width="160" height="36" viewBox="0 0 160 36">
+              <line x1="18" y1="14" x2="140" y2="14" stroke="#0f172a" stroke-width="2.5" />
+              <polygon points="148,14 136,8 136,20" fill="#0f172a" />
+              <circle cx="18" cy="14" r="3.5" fill="#0f172a" />
+              <circle cx="105" cy="14" r="3.5" fill="#0f172a" />
+              <text x="14" y="32" font-size="13" font-weight="700" fill="#1e293b">P</text>
+              <text x="100" y="32" font-size="13" font-weight="700" fill="#1e293b">Q</text>
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-slate-700 mb-3"><strong>PQ</strong> adalah ....</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a2" value="a" class="accent-sky-600" /> a. Garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a2" value="b" class="accent-sky-600" /> b. Ruas garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a2" value="c" class="accent-sky-600" /> c. Sinar garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a2" value="d" class="accent-sky-600" /> d. Kurva/lengkung
+            </label>
+          </div>
+        </div>
+
+        <!-- A3 -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm" data-mc="a3" data-answer="a">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="font-bold text-slate-800">3.</span>
+            <svg width="160" height="36" viewBox="0 0 160 36">
+              <line x1="20" y1="14" x2="140" y2="14" stroke="#0f172a" stroke-width="2.5" />
+              <polygon points="12,14 24,8 24,20" fill="#0f172a" />
+              <polygon points="148,14 136,8 136,20" fill="#0f172a" />
+              <circle cx="48" cy="14" r="3.5" fill="#0f172a" />
+              <circle cx="112" cy="14" r="3.5" fill="#0f172a" />
+              <text x="42" y="32" font-size="13" font-weight="700" fill="#1e293b">M</text>
+              <text x="107" y="32" font-size="13" font-weight="700" fill="#1e293b">N</text>
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-slate-700 mb-3"><strong>MN</strong> adalah ....</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a3" value="a" class="accent-sky-600" /> a. Garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a3" value="b" class="accent-sky-600" /> b. Ruas garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a3" value="c" class="accent-sky-600" /> c. Sinar garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a3" value="d" class="accent-sky-600" /> d. Kurva/lengkung
+            </label>
+          </div>
+        </div>
+
+        <!-- A4 -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm" data-mc="a4" data-answer="d">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="font-bold text-slate-800">4.</span>
+            <svg width="160" height="40" viewBox="0 0 160 40">
+              <path d="M 22 22 Q 80 -4 138 22" fill="none" stroke="#0f172a" stroke-width="2.5" />
+              <circle cx="22" cy="22" r="3.5" fill="#0f172a" />
+              <circle cx="138" cy="22" r="3.5" fill="#0f172a" />
+              <text x="17" y="37" font-size="13" font-weight="700" fill="#1e293b">R</text>
+              <text x="134" y="37" font-size="13" font-weight="700" fill="#1e293b">S</text>
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-slate-700 mb-3"><strong>RS</strong> adalah ....</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a4" value="a" class="accent-sky-600" /> a. Garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a4" value="b" class="accent-sky-600" /> b. Ruas garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a4" value="c" class="accent-sky-600" /> c. Sinar garis
+            </label>
+            <label class="mc-opt flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer hover:bg-slate-50 transition">
+              <input type="radio" name="a4" value="d" class="accent-sky-600" /> d. Kurva/lengkung
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         3. BAGIAN B: JAWABLAH PERTANYAAN BERIKUT
+    =========================================== -->
+    <section class="section-block mb-10" id="section-b">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-bold text-sm">B</span>
+          <h2 class="text-xl font-bold text-slate-800">Jawablah Setiap Pertanyaan Berikut!</h2>
+        </div>
+        <button onclick="bringRulerHere('section-b')" class="bring-ruler-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">
+          📐 Bawa Penggaris ke Sini
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- B1 -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-slate-800 mb-2">
+              <strong>1.</strong> Jika titik C dihubungkan dengan titik D, maka terbentuk ruas garis. Tulis nama/simbol ruas garis tersebut!
+            </p>
+            <div class="flex items-center gap-2">
+              <span class="text-sm text-slate-600">Simbol ruas garis:</span>
+              <input type="text" data-answer="CD" data-alt="DC" placeholder="contoh: AB" class="w-32 px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+            </div>
+          </div>
+          <svg width="160" height="44" viewBox="0 0 160 44" class="shrink-0 bg-slate-50 rounded-xl">
+            <circle cx="30" cy="18" r="3.5" fill="#0f172a" />
+            <circle cx="130" cy="18" r="3.5" fill="#0f172a" />
+            <text x="25" y="36" font-size="13" font-weight="700" fill="#1e293b">C</text>
+            <text x="125" y="36" font-size="13" font-weight="700" fill="#1e293b">D</text>
+          </svg>
+        </div>
+
+        <!-- B2 (AB = 5 cm = 190 px) -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <p class="text-sm font-medium text-slate-800 mb-3">
+            <strong>2.</strong> Ruas garis AB berikut memiliki panjang tetap. Gunakan <strong>Penggaris Virtual</strong> untuk mengukurnya!
+          </p>
+          <div class="overflow-x-auto pb-2 mb-3">
+            <svg width="240" height="46" viewBox="0 0 240 46">
+              <!-- Exact 5 cm = 190 px (from x=20 to x=210) -->
+              <line x1="20" y1="18" x2="210" y2="18" stroke="#0f172a" stroke-width="2.5" />
+              <circle cx="20" cy="18" r="3.5" fill="#0f172a" />
+              <circle cx="210" cy="18" r="3.5" fill="#0f172a" />
+              <text x="15" y="38" font-size="13" font-weight="700" fill="#1e293b">A</text>
+              <text x="205" y="38" font-size="13" font-weight="700" fill="#1e293b">B</text>
+            </svg>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            <span class="text-slate-600">Panjang AB =</span>
+            <input type="text" data-answer="5" placeholder="..." class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+            <span class="text-slate-600">cm</span>
+          </div>
+        </div>
+
+        <!-- B3 (Segitiga siku-siku EFG: EG=3cm (114px), GF=4cm (152px), EF=5cm (190px)) -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div>
+            <p class="text-sm font-medium text-slate-800 mb-3">
+              <strong>3.</strong> Perhatikan segitiga siku-siku EFG di samping! Gunakan penggaris virtual (putar untuk mengukur sisi miring EF).
+            </p>
+            <div class="space-y-3 text-sm">
+              <div>
+                <p class="text-slate-700 font-medium mb-1">a. Tulislah sisi-sisi pada gambar tersebut:</p>
+                <input type="text" data-answer-contains="EF,FG,EG" placeholder="contoh: EF, FG, EG" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+              </div>
+              <div>
+                <p class="text-slate-700 font-medium mb-2">b. Tentukan panjang setiap sisi:</p>
+                <div class="flex flex-wrap gap-3">
+                  <label class="flex items-center gap-1.5">EG = <input type="text" data-answer="3" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm</label>
+                  <label class="flex items-center gap-1.5">GF = <input type="text" data-answer="4" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm</label>
+                  <label class="flex items-center gap-1.5">EF = <input type="text" data-answer="5" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-center overflow-x-auto bg-slate-50 rounded-xl p-4">
+            <!-- EG = 3cm = 114px (y: 25 to 139), GF = 4cm = 152px (x: 35 to 187) -->
+            <svg width="222" height="164" viewBox="0 0 222 164">
+              <polygon points="35,25 35,139 187,139" fill="#e0f2fe" fill-opacity="0.35" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+              <!-- Right angle mark -->
+              <polyline points="35,125 49,125 49,139" fill="none" stroke="#64748b" stroke-width="1.5" />
+              <text x="19" y="29" font-size="14" font-weight="700" fill="#1e293b">E</text>
+              <text x="20" y="152" font-size="14" font-weight="700" fill="#1e293b">G</text>
+              <text x="192" y="152" font-size="14" font-weight="700" fill="#1e293b">F</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- B4 (Persegi panjang GHIJ: GH=2.5cm (95px), HI=5cm (190px)) -->
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div>
+            <p class="text-sm font-medium text-slate-800 mb-3">
+              <strong>4.</strong> Perhatikan persegi panjang GHIJ di samping!
+            </p>
+            <div class="space-y-3 text-sm">
+              <div>
+                <p class="text-slate-700 font-medium mb-1">a. Tulislah sisi-sisi pada gambar tersebut:</p>
+                <input type="text" data-answer-contains="GH,HI,IJ,GJ" placeholder="contoh: GH, HI, IJ, GJ" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+              </div>
+              <div>
+                <p class="text-slate-700 font-medium mb-2">b. Tentukan panjang setiap sisi:</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center gap-1.5">GH = <input type="text" data-answer="2.5" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm</label>
+                  <label class="flex items-center gap-1.5">HI = <input type="text" data-answer="5" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm</label>
+                  <label class="flex items-center gap-1.5">IJ = <input type="text" data-answer="2.5" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm</label>
+                  <label class="flex items-center gap-1.5">GJ = <input type="text" data-answer="5" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-center overflow-x-auto bg-slate-50 rounded-xl p-4">
+            <!-- GH = 2.5cm = 95px (y: 28 to 123), HI = 5cm = 190px (x: 30 to 220) -->
+            <svg width="250" height="150" viewBox="0 0 250 150">
+              <rect x="30" y="28" width="190" height="95" fill="#f0f9ff" fill-opacity="0.5" stroke="#0f172a" stroke-width="2.5" />
+              <text x="15" y="24" font-size="14" font-weight="700" fill="#1e293b">H</text>
+              <text x="224" y="24" font-size="14" font-weight="700" fill="#1e293b">I</text>
+              <text x="15" y="138" font-size="14" font-weight="700" fill="#1e293b">G</text>
+              <text x="224" y="138" font-size="14" font-weight="700" fill="#1e293b">J</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         4. BAGIAN C: MENGUKUR PANJANG RUAS GARIS
+    =========================================== -->
+    <section class="section-block mb-10">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-bold text-sm">C</span>
+        <h2 class="text-xl font-bold text-slate-800">Ukurlah Panjang Ruas Garis Berikut!</h2>
+      </div>
+
+      <!-- C1 - C4 (Dengan Penggaris Statis SVG) -->
+      <div class="space-y-4 mb-8">
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-sm font-medium text-slate-800"><strong>1.</strong> Berapakah panjang ruas garis <strong>AB</strong>?</p>
+            <div class="flex items-center gap-2 text-sm">
+              AB = <input type="text" data-answer="4" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm
+            </div>
+          </div>
+          <div class="overflow-x-auto" id="c-ruler-1"></div>
+        </div>
+
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-sm font-medium text-slate-800"><strong>2.</strong> Berapakah panjang ruas garis <strong>PQ</strong>?</p>
+            <div class="flex items-center gap-2 text-sm">
+              PQ = <input type="text" data-answer="6" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm
+            </div>
+          </div>
+          <div class="overflow-x-auto" id="c-ruler-2"></div>
+        </div>
+
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-sm font-medium text-slate-800"><strong>3.</strong> Berapakah panjang ruas garis <strong>GH</strong>?</p>
+            <div class="flex items-center gap-2 text-sm">
+              GH = <input type="text" data-answer="12" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm
+            </div>
+          </div>
+          <div class="overflow-x-auto" id="c-ruler-3"></div>
+        </div>
+
+        <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-sm font-medium text-slate-800"><strong>4.</strong> Berapakah panjang ruas garis <strong>CD</strong>?</p>
+            <div class="flex items-center gap-2 text-sm">
+              CD = <input type="text" data-answer="14" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center" /> cm
+            </div>
+          </div>
+          <div class="overflow-x-auto" id="c-ruler-4"></div>
+        </div>
+      </div>
+
+      <!-- C5 (Mengukur dengan Penggaris Virtual) -->
+      <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm mb-8" id="section-c5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <p class="text-sm font-bold text-slate-800">5. Ukurlah ruas garis berikut menggunakan Penggaris Virtual dan tuliskan panjangnya!</p>
+            <p class="text-xs text-slate-500">Geser titik 0 penggaris ke ujung kiri garis merah.</p>
+          </div>
+          <button onclick="bringRulerHere('section-c5')" class="bring-ruler-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">
+            📐 Bawa Penggaris ke Sini
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="c5-container">
+          <!-- Generated dynamically via JS with exact 38px/cm scale -->
+        </div>
+      </div>
+
+      <!-- C6 (Kanvas Gambar Interaktif) -->
+      <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm mb-8">
+        <div class="mb-4">
+          <p class="text-sm font-bold text-slate-800 mb-1">6. Gambarlah ruas-ruas garis dari ukuran berikut di kanvas interaktif!</p>
+          <p class="text-xs text-slate-500">Pilih alat <strong>Garis Lurus</strong> untuk melihat panjang otomatis (cm &amp; mm) saat menarik garis.</p>
+        </div>
+
+        <!-- Tabs for a-f -->
+        <div class="flex flex-wrap gap-2 mb-4 no-print" id="c6-tabs">
+          <button onclick="selectC6Tab('a')" data-tab="a" class="c6-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white transition">a) 3 cm</button>
+          <button onclick="selectC6Tab('b')" data-tab="b" class="c6-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">b) 7 cm</button>
+          <button onclick="selectC6Tab('c')" data-tab="c" class="c6-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">c) 9 cm</button>
+          <button onclick="selectC6Tab('d')" data-tab="d" class="c6-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">d) 8 cm</button>
+          <button onclick="selectC6Tab('e')" data-tab="e" class="c6-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">e) 2 cm 9 mm</button>
+          <button onclick="selectC6Tab('f')" data-tab="f" class="c6-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">f) 11,5 cm</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-2">
+          <span id="c6-current-prompt" class="text-sm font-semibold text-sky-800 bg-sky-50 px-3 py-1 rounded-lg border border-sky-100">
+            Tugas a): Gambarlah ruas garis sepanjang 3 cm
+          </span>
+          <span id="c6-live-length" class="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+            Panjang: 0,0 cm (0 mm)
+          </span>
+        </div>
+
+        <!-- Drawing Toolbar -->
+        <div class="toolbar-panel flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-t-xl p-2.5">
+          <!-- Tools -->
+          <div class="flex items-center gap-1 pr-2 border-r border-slate-200">
+            <button onclick="setC6Tool('line')" id="tool-line" class="c6-tool px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-600 text-white" title="Garis Lurus">📏 Garis</button>
+            <button onclick="setC6Tool('pencil')" id="tool-pencil" class="c6-tool px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100" title="Pensil Bebas">✏️ Pensil</button>
+            <button onclick="setC6Tool('eraser')" id="tool-eraser" class="c6-tool px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100" title="Penghapus">🧽 Hapus</button>
+          </div>
+          <!-- Colors -->
+          <div class="flex items-center gap-1.5 pr-2 border-r border-slate-200">
+            <button onclick="setC6Color('#0f172a')" class="w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-slate-400" title="Hitam"></button>
+            <button onclick="setC6Color('#2563eb')" class="w-5 h-5 rounded-full bg-blue-600" title="Biru"></button>
+            <button onclick="setC6Color('#dc2626')" class="w-5 h-5 rounded-full bg-red-600" title="Merah"></button>
+            <button onclick="setC6Color('#16a34a')" class="w-5 h-5 rounded-full bg-green-600" title="Hijau"></button>
+          </div>
+          <!-- Stroke width -->
+          <div class="flex items-center gap-1.5 pr-2 border-r border-slate-200 text-xs text-slate-600">
+            <span>Tebal:</span>
+            <input type="range" id="c6-width" min="1" max="8" value="3" class="w-16 accent-sky-600" />
+          </div>
+          <!-- Grid toggle -->
+          <button onclick="toggleC6Grid()" id="btn-c6-grid" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-sky-700 border border-sky-200">Grid: ON</button>
+          <!-- Undo/Redo/Clear -->
+          <div class="flex items-center gap-1 ml-auto">
+            <button onclick="c6Undo()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">↩ Undo</button>
+            <button onclick="c6Redo()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100">↪ Redo</button>
+            <button onclick="c6Clear()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">Hapus Semua</button>
+          </div>
+        </div>
+
+        <div class="relative border border-t-0 border-slate-200 rounded-b-xl overflow-hidden bg-white">
+          <canvas id="c6-canvas" width="600" height="220" class="draw-canvas w-full h-auto block"></canvas>
+        </div>
+      </div>
+
+      <!-- C7 (Hubungkan Pasangan Titik) -->
+      <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm mb-8" id="section-c7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <p class="text-sm font-bold text-slate-800">7. Hubungkan pasangan titik berikut dengan garis lurus, lalu tulis panjangnya!</p>
+            <p class="text-xs text-slate-500">Tarik garis dari satu titik ke titik lainnya di dalam kotak, atau gunakan penggaris virtual.</p>
+          </div>
+          <button onclick="bringRulerHere('section-c7')" class="bring-ruler-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">
+            📐 Bawa Penggaris ke Sini
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="c7-grid">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+
+      <!-- C8 (Ukur Benda di Sekitar) -->
+      <div class="print-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <p class="text-sm font-bold text-slate-800 mb-3">8. Ukur benda di sekitar kalian dengan penggaris asli, lalu tulis hasilnya!</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <label class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span>a. Panjang buku Matematika</span>
+            <span class="flex items-center gap-1"><input type="text" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center" /> cm</span>
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span>b. Panjang pensil kalian</span>
+            <span class="flex items-center gap-1"><input type="text" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center" /> cm</span>
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span>c. Panjang meja kalian</span>
+            <span class="flex items-center gap-1"><input type="text" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center" /> cm</span>
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span>d. Panjang penghapus kalian</span>
+            <span class="flex items-center gap-1"><input type="text" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center" /> cm</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Answer Key Panel (Hidden by default) -->
+    <section id="answer-key-panel" class="hidden no-print bg-emerald-50 border border-emerald-200 rounded-2xl p-6 mb-10">
+      <h3 class="font-bold text-emerald-900 mb-3">🔑 Kunci Jawaban</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-emerald-900">
+        <div>
+          <p class="font-semibold mb-1">Bagian A (Pilihan Ganda):</p>
+          <ul class="list-disc list-inside space-y-0.5">
+            <li>1. b (Ruas garis)</li>
+            <li>2. c (Sinar garis)</li>
+            <li>3. a (Garis)</li>
+            <li>4. d (Kurva/garis lengkung)</li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-semibold mb-1">Bagian B:</p>
+          <ul class="list-disc list-inside space-y-0.5">
+            <li>1. CD</li>
+            <li>2. 5 cm</li>
+            <li>3. Sisi: EF, FG, EG | EG=3, GF=4, EF=5 cm</li>
+            <li>4. Sisi: GH, HI, IJ, GJ | GH=2,5, HI=5, IJ=2,5, GJ=5 cm</li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-semibold mb-1">Bagian C:</p>
+          <ul class="list-disc list-inside space-y-0.5">
+            <li>1–4: 4 cm, 6 cm, 12 cm, 14 cm</li>
+            <li>5: a) 4 | b) 6,5 | c) 8 | d) 5,5 | e) 5 | f) 2,5 cm</li>
+            <li>7: AB ≈ 5,0 cm, MN ≈ 6,0 cm, PQ ≈ 5,1 cm, XY ≈ 5,4 cm</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==========================================
+       VIRTUAL RULER (Draggable & Rotatable)
+  =========================================== -->
+  <div id="virtual-ruler" class="hidden no-print" style="top: 140px; left: 40px;">
+    <!-- Ruler Controls -->
+    <div class="flex flex-wrap items-center gap-1.5 bg-slate-800/95 text-white px-3 py-1.5 rounded-t-xl text-xs shadow-lg h-[30px]">
+      <span class="font-semibold text-sky-300 mr-1">Penggaris Virtual</span>
+      <button onclick="nudgeRulerAngle(-1)" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 font-mono" title="Putar -1°">-1°</button>
+      <input id="ruler-rotate-slider" type="range" min="-180" max="180" step="0.5" value="0" class="w-24 sm:w-28 accent-sky-400 cursor-pointer" />
+      <button onclick="nudgeRulerAngle(1)" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 font-mono" title="Putar +1°">+1°</button>
+      <span id="ruler-angle-label" class="w-11 text-right font-mono text-sky-200">0°</span>
+      <button onclick="setRulerAngle(0)" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600">0°</button>
+      <button onclick="setRulerAngle(90)" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600">90°</button>
+      <button onclick="resetRuler()" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 ml-auto">Reset</button>
+      <button onclick="toggleRuler()" class="px-1.5 py-0.5 rounded bg-red-500/80 hover:bg-red-500">✕</button>
+    </div>
+    <!-- Ruler SVG Body (15 cm * 38 px = 570 px + 48 px margin) -->
+    <div id="ruler-drag-handle" class="ruler-body rounded-t-none">
+      <!-- Exact 0 cm pivot marker for accurate Math.atan2 rotation -->
+      <div id="ruler-pivot" style="position:absolute; left:24px; top:0px; width:0; height:0; pointer-events:none;"></div>
+      <svg id="virtual-ruler-svg" width="618" height="64" viewBox="0 0 618 64"></svg>
+      <!-- Smooth drag-to-rotate handle at the right end -->
+      <div id="ruler-rotate-handle" title="Tarik untuk memutar penggaris dengan halus">↻</div>
+    </div>
+  </div>
+
+  <script>
+    const PX_PER_CM = 38;
+
+    // ---------------------------------------------------------
+    // 1. HELPER: BUILD SVG RULER TICKS & STATIC RULER PROBLEMS
+    // ---------------------------------------------------------
+    function buildRulerTicksSVG(maxCm, offsetX, height) {
+      let svg = '';
+      const totalMm = maxCm * 10;
+      for (let i = 0; i <= totalMm; i++) {
+        const x = offsetX + (i / 10) * PX_PER_CM;
+        const isCm = i % 10 === 0;
+        const isHalfCm = i % 5 === 0 && !isCm;
+        const tickH = isCm ? 22 : isHalfCm ? 15 : 10;
+        const strokeW = isCm ? 1.5 : 1;
+        svg += `<line x1="${x}" y1="0" x2="${x}" y2="${tickH}" stroke="#0f172a" stroke-width="${strokeW}" />`;
+        if (isCm) {
+          const cmVal = i / 10;
+          svg += `<text x="${x}" y="${height - 14}" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">${cmVal}</text>`;
+        }
+      }
+      return svg;
+    }
+
+    function renderStaticRulerProblem(containerId, lengthCm, startLabel, endLabel) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const maxCm = 15;
+      const offsetX = 20;
+      const svgW = maxCm * PX_PER_CM + 40;
+      const lineLen = lengthCm * PX_PER_CM;
+      const endX = offsetX + lineLen;
+
+      container.innerHTML = `
+        <svg width="${svgW}" height="96" viewBox="0 0 ${svgW} 96" class="max-w-full h-auto">
+          <!-- Line segment to measure -->
+          <text x="${offsetX}" y="18" font-size="13" font-weight="700" text-anchor="middle" fill="#1e3a8a">${startLabel}</text>
+          <text x="${endX}" y="18" font-size="13" font-weight="700" text-anchor="middle" fill="#1e3a8a">${endLabel}</text>
+          <line x1="${offsetX}" y1="26" x2="${endX}" y2="26" stroke="#dc2626" stroke-width="3" />
+          <line x1="${offsetX}" y1="21" x2="${offsetX}" y2="31" stroke="#dc2626" stroke-width="2" />
+          <line x1="${endX}" y1="21" x2="${endX}" y2="31" stroke="#dc2626" stroke-width="2" />
+          <!-- Static Ruler -->
+          <g transform="translate(0, 34)">
+            <rect x="0" y="0" width="${svgW}" height="56" rx="4" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+            ${buildRulerTicksSVG(maxCm, offsetX, 56)}
+          </g>
+        </svg>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 2. VIRTUAL RULER DRAG & SMOOTH ROTATE LOGIC
+    // ---------------------------------------------------------
+    const rulerEl = document.getElementById('virtual-ruler');
+    const rulerSvg = document.getElementById('virtual-ruler-svg');
+    const rulerPivot = document.getElementById('ruler-pivot');
+    const rotateHandle = document.getElementById('ruler-rotate-handle');
+    const angleSlider = document.getElementById('ruler-rotate-slider');
+    const angleLabel = document.getElementById('ruler-angle-label');
+    let rulerAngle = 0;
+
+    rulerSvg.innerHTML = buildRulerTicksSVG(15, 24, 64);
+
+    function formatAngle(deg) {
+      return Number.isInteger(deg) ? `${deg}°` : `${deg.toFixed(1)}°`;
+    }
+
+    function normalizeAngle(deg) {
+      let a = deg % 360;
+      if (a > 180) a -= 360;
+      if (a < -180) a += 360;
+      return Math.round(a * 2) / 2; // 0.5° precision
+    }
+
+    function toggleRuler() {
+      const isHidden = rulerEl.classList.toggle('hidden');
+      document.getElementById('toggle-ruler-text').textContent = isHidden
+        ? 'Tampilkan Penggaris'
+        : 'Sembunyikan Penggaris';
+    }
+
+    function setRulerAngle(deg) {
+      rulerAngle = normalizeAngle(deg);
+      angleSlider.value = rulerAngle;
+      angleLabel.textContent = formatAngle(rulerAngle);
+      rulerEl.style.transform = `rotate(${rulerAngle}deg)`;
+    }
+
+    function nudgeRulerAngle(delta) {
+      setRulerAngle(rulerAngle + delta);
+    }
+
+    angleSlider.addEventListener('input', (e) => setRulerAngle(Number(e.target.value)));
+
+    function resetRuler() {
+      setRulerAngle(0);
+      rulerEl.style.top = '140px';
+      rulerEl.style.left = '40px';
+    }
+
+    function bringRulerHere(sectionId) {
+      if (rulerEl.classList.contains('hidden')) toggleRuler();
+      setRulerAngle(0);
+      const rect = document.getElementById(sectionId).getBoundingClientRect();
+      const targetTop = Math.max(80, Math.min(window.innerHeight - 160, rect.top + 80));
+      rulerEl.style.top = `${targetTop}px`;
+      rulerEl.style.left = `${Math.max(16, Math.min(window.innerWidth - 630, rect.left + 20))}px`;
+    }
+
+    // Dragging support (mouse + touch) using raw left/top deltas so it works smoothly even when rotated
+    const dragHandle = document.getElementById('ruler-drag-handle');
+    let isDraggingRuler = false;
+    let dragStartMouseX = 0;
+    let dragStartMouseY = 0;
+    let dragStartLeft = 0;
+    let dragStartTop = 0;
+
+    function startDragRuler(clientX, clientY) {
+      isDraggingRuler = true;
+      dragStartMouseX = clientX;
+      dragStartMouseY = clientY;
+      dragStartLeft = parseFloat(rulerEl.style.left) || 0;
+      dragStartTop = parseFloat(rulerEl.style.top) || 0;
+    }
+
+    dragHandle.addEventListener('mousedown', (e) => {
+      if (e.target === rotateHandle || rotateHandle.contains(e.target)) return;
+      startDragRuler(e.clientX, e.clientY);
+    });
+    dragHandle.addEventListener('touchstart', (e) => {
+      if (e.target === rotateHandle || rotateHandle.contains(e.target)) return;
+      if (e.touches.length === 1) startDragRuler(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    // Smooth continuous drag-to-rotate around the exact 0 cm pivot
+    let isRotatingRuler = false;
+    let rotateStartPointerAngle = 0;
+    let rotateStartRulerAngle = 0;
+    let pivotX = 0;
+    let pivotY = 0;
+    let rafPending = false;
+    let latestAngle = 0;
+
+    function startRotateRuler(clientX, clientY) {
+      isRotatingRuler = true;
+      const pRect = rulerPivot.getBoundingClientRect();
+      pivotX = pRect.left;
+      pivotY = pRect.top;
+      rotateStartPointerAngle = Math.atan2(clientY - pivotY, clientX - pivotX) * (180 / Math.PI);
+      rotateStartRulerAngle = rulerAngle;
+    }
+
+    rotateHandle.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      startRotateRuler(e.clientX, e.clientY);
+    });
+    rotateHandle.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.touches.length === 1) startRotateRuler(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+
+    function handlePointerMove(clientX, clientY) {
+      if (isDraggingRuler) {
+        rulerEl.style.left = `${dragStartLeft + (clientX - dragStartMouseX)}px`;
+        rulerEl.style.top = `${dragStartTop + (clientY - dragStartMouseY)}px`;
+      } else if (isRotatingRuler) {
+        const currentPointerAngle = Math.atan2(clientY - pivotY, clientX - pivotX) * (180 / Math.PI);
+        latestAngle = rotateStartRulerAngle + (currentPointerAngle - rotateStartPointerAngle);
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(() => {
+            setRulerAngle(latestAngle);
+            rafPending = false;
+          });
+        }
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      handlePointerMove(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if ((isDraggingRuler || isRotatingRuler) && e.touches.length === 1) {
+        if (isRotatingRuler) e.preventDefault();
+        handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingRuler = false;
+      isRotatingRuler = false;
+    });
+    window.addEventListener('touchend', () => {
+      isDraggingRuler = false;
+      isRotatingRuler = false;
+    });
+
+    // ---------------------------------------------------------
+    // 3. RENDER EXAMPLE & PART C1-C5 PROBLEMS
+    // ---------------------------------------------------------
+    renderStaticRulerProblem('ex-ruler-1', 5, 'A', 'B');
+    renderStaticRulerProblem('ex-ruler-2', 5.5, 'M', 'N');
+    renderStaticRulerProblem('ex-ruler-3', 3.7, 'P', 'Q');
+
+    renderStaticRulerProblem('c-ruler-1', 4, 'A', 'B');
+    renderStaticRulerProblem('c-ruler-2', 6, 'P', 'Q');
+    renderStaticRulerProblem('c-ruler-3', 12, 'G', 'H');
+    renderStaticRulerProblem('c-ruler-4', 14, 'C', 'D');
+
+    const c5Items = [
+      { key: 'a', label: 'AB', cm: 4, start: 'A', end: 'B' },
+      { key: 'b', label: 'PQ', cm: 6.5, start: 'P', end: 'Q' },
+      { key: 'c', label: 'DE', cm: 8, start: 'D', end: 'E' },
+      { key: 'd', label: 'MN', cm: 5.5, start: 'M', end: 'N' },
+      { key: 'e', label: 'GH', cm: 5, start: 'G', end: 'H' },
+      { key: 'f', label: 'CD', cm: 2.5, start: 'C', end: 'D' }
+    ];
+
+    const c5Container = document.getElementById('c5-container');
+    c5Container.innerHTML = c5Items.map((item) => {
+      const px = item.cm * PX_PER_CM;
+      const svgW = Math.max(260, px + 60);
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="overflow-x-auto mb-3">
+            <svg width="${svgW}" height="32" viewBox="0 0 ${svgW} 32">
+              <text x="10" y="21" font-size="13" font-weight="700" fill="#1e293b">${item.start}</text>
+              <line x1="28" y1="16" x2="${28 + px}" y2="16" stroke="#dc2626" stroke-width="2.5" />
+              <line x1="28" y1="11" x2="28" y2="21" stroke="#dc2626" stroke-width="2" />
+              <line x1="${28 + px}" y1="11" x2="${28 + px}" y2="21" stroke="#dc2626" stroke-width="2" />
+              <text x="${36 + px}" y="21" font-size="13" font-weight="700" fill="#1e293b">${item.end}</text>
+            </svg>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            <span class="font-medium text-slate-700">${item.key}) ${item.label} =</span>
+            <input type="text" data-answer="${item.cm}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center" />
+            <span class="text-slate-600">cm</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // ---------------------------------------------------------
+    // 4. INTERACTIVE CANVAS FOR C6 (DRAWING)
+    // ---------------------------------------------------------
+    const c6Canvas = document.getElementById('c6-canvas');
+    const c6Ctx = c6Canvas.getContext('2d');
+    const c6Prompts = {
+      a: 'Tugas a): Gambarlah ruas garis sepanjang 3 cm',
+      b: 'Tugas b): Gambarlah ruas garis sepanjang 7 cm',
+      c: 'Tugas c): Gambarlah ruas garis sepanjang 9 cm',
+      d: 'Tugas d): Gambarlah ruas garis sepanjang 8 cm',
+      e: 'Tugas e): Gambarlah ruas garis sepanjang 2 cm 9 mm (2,9 cm)',
+      f: 'Tugas f): Gambarlah ruas garis sepanjang 11,5 cm'
+    };
+
+    let c6ActiveTab = 'a';
+    let c6Tool = 'line';
+    let c6Color = '#0f172a';
+    let c6ShowGrid = true;
+    const c6History = { a: [], b: [], c: [], d: [], e: [], f: [] };
+    const c6RedoStack = { a: [], b: [], c: [], d: [], e: [], f: [] };
+
+    let c6Drawing = false;
+    let c6StartX = 0, c6StartY = 0;
+    let c6Snapshot = null;
+
+    function drawGrid(ctx, w, h) {
+      if (!c6ShowGrid) return;
+      ctx.save();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 0.8;
+      // 0.5 cm grid
+      const stepHalf = PX_PER_CM / 2;
+      for (let x = 0; x < w; x += stepHalf) {
+        ctx.beginPath();
+        ctx.strokeStyle = x % PX_PER_CM === 0 ? '#cbd5e1' : '#f1f5f9';
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += stepHalf) {
+        ctx.beginPath();
+        ctx.strokeStyle = y % PX_PER_CM === 0 ? '#cbd5e1' : '#f1f5f9';
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function redrawC6Canvas() {
+      c6Ctx.clearRect(0, 0, c6Canvas.width, c6Canvas.height);
+      drawGrid(c6Ctx, c6Canvas.width, c6Canvas.height);
+      const stack = c6History[c6ActiveTab];
+      if (stack.length > 0) {
+        const img = new Image();
+        img.onload = () => {
+          c6Ctx.clearRect(0, 0, c6Canvas.width, c6Canvas.height);
+          drawGrid(c6Ctx, c6Canvas.width, c6Canvas.height);
+          c6Ctx.drawImage(img, 0, 0);
+        };
+        img.src = stack[stack.length - 1];
+      }
+    }
+
+    function saveC6State() {
+      // Save transparent drawing layer only by snapshotting canvas
+      c6History[c6ActiveTab].push(c6Canvas.toDataURL());
+      c6RedoStack[c6ActiveTab] = [];
+    }
+
+    function selectC6Tab(tab) {
+      c6ActiveTab = tab;
+      document.getElementById('c6-current-prompt').textContent = c6Prompts[tab];
+      document.querySelectorAll('.c6-tab').forEach((btn) => {
+        if (btn.dataset.tab === tab) {
+          btn.className = 'c6-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white transition';
+        } else {
+          btn.className = 'c6-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      redrawC6Canvas();
+    }
+
+    function setC6Tool(tool) {
+      c6Tool = tool;
+      document.querySelectorAll('.c6-tool').forEach((btn) => {
+        btn.className = 'c6-tool px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-100';
+      });
+      const active = document.getElementById(`tool-${tool}`);
+      active.className = 'c6-tool px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-600 text-white';
+    }
+
+    function setC6Color(color) {
+      c6Color = color;
+    }
+
+    function toggleC6Grid() {
+      c6ShowGrid = !c6ShowGrid;
+      document.getElementById('btn-c6-grid').textContent = `Grid: ${c6ShowGrid ? 'ON' : 'OFF'}`;
+      redrawC6Canvas();
+    }
+
+    function c6Undo() {
+      const stack = c6History[c6ActiveTab];
+      if (stack.length > 0) {
+        c6RedoStack[c6ActiveTab].push(stack.pop());
+        redrawC6Canvas();
+      }
+    }
+
+    function c6Redo() {
+      const redo = c6RedoStack[c6ActiveTab];
+      if (redo.length > 0) {
+        c6History[c6ActiveTab].push(redo.pop());
+        redrawC6Canvas();
+      }
+    }
+
+    function c6Clear() {
+      c6History[c6ActiveTab] = [];
+      c6RedoStack[c6ActiveTab] = [];
+      redrawC6Canvas();
+      document.getElementById('c6-live-length').textContent = 'Panjang: 0,0 cm (0 mm)';
+    }
+
+    function getCanvasPos(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function startC6Draw(e) {
+      e.preventDefault();
+      c6Drawing = true;
+      const pos = getCanvasPos(c6Canvas, e);
+      c6StartX = pos.x;
+      c6StartY = pos.y;
+      c6Snapshot = c6Ctx.getImageData(0, 0, c6Canvas.width, c6Canvas.height);
+
+      if (c6Tool === 'pencil' || c6Tool === 'eraser') {
+        c6Ctx.beginPath();
+        c6Ctx.moveTo(pos.x, pos.y);
+      }
+    }
+
+    function moveC6Draw(e) {
+      if (!c6Drawing) return;
+      e.preventDefault();
+      const pos = getCanvasPos(c6Canvas, e);
+      const width = Number(document.getElementById('c6-width').value);
+
+      if (c6Tool === 'line') {
+        c6Ctx.putImageData(c6Snapshot, 0, 0);
+        c6Ctx.beginPath();
+        c6Ctx.strokeStyle = c6Color;
+        c6Ctx.lineWidth = width;
+        c6Ctx.lineCap = 'round';
+        c6Ctx.moveTo(c6StartX, c6StartY);
+        c6Ctx.lineTo(pos.x, pos.y);
+        c6Ctx.stroke();
+
+        const distPx = Math.hypot(pos.x - c6StartX, pos.y - c6StartY);
+        const cm = (distPx / PX_PER_CM).toFixed(1).replace('.', ',');
+        const mm = Math.round((distPx / PX_PER_CM) * 10);
+        document.getElementById('c6-live-length').textContent = `Panjang: ${cm} cm (${mm} mm)`;
+      } else if (c6Tool === 'pencil') {
+        c6Ctx.strokeStyle = c6Color;
+        c6Ctx.lineWidth = width;
+        c6Ctx.lineCap = 'round';
+        c6Ctx.lineTo(pos.x, pos.y);
+        c6Ctx.stroke();
+      } else if (c6Tool === 'eraser') {
+        c6Ctx.strokeStyle = '#ffffff';
+        c6Ctx.lineWidth = width * 4;
+        c6Ctx.lineCap = 'round';
+        c6Ctx.lineTo(pos.x, pos.y);
+        c6Ctx.stroke();
+      }
+    }
+
+    function endC6Draw() {
+      if (!c6Drawing) return;
+      c6Drawing = false;
+      saveC6State();
+    }
+
+    c6Canvas.addEventListener('mousedown', startC6Draw);
+    c6Canvas.addEventListener('mousemove', moveC6Draw);
+    window.addEventListener('mouseup', endC6Draw);
+    c6Canvas.addEventListener('touchstart', startC6Draw, { passive: false });
+    c6Canvas.addEventListener('touchmove', moveC6Draw, { passive: false });
+    window.addEventListener('touchend', endC6Draw);
+
+    redrawC6Canvas();
+
+    // ---------------------------------------------------------
+    // 5. INTERACTIVE POINT-CONNECTION CANVASES (C7)
+    // ---------------------------------------------------------
+    const c7Boxes = [
+      { id: 'c7-ab', label: 'AB', p1: { x: 40, y: 80, name: 'A' }, p2: { x: 228, y: 50, name: 'B' } }, // ~5.0 cm
+      { id: 'c7-mn', label: 'MN', p1: { x: 38, y: 45, name: 'M' }, p2: { x: 263, y: 82, name: 'N' } }, // ~6.0 cm
+      { id: 'c7-pq', label: 'PQ', p1: { x: 52, y: 78, name: 'P' }, p2: { x: 242, y: 42, name: 'Q' } }, // ~5.1 cm
+      { id: 'c7-xy', label: 'XY', p1: { x: 45, y: 88, name: 'X' }, p2: { x: 245, y: 46, name: 'Y' } }  // ~5.4 cm
+    ];
+
+    const c7Grid = document.getElementById('c7-grid');
+    c7Grid.innerHTML = c7Boxes.map((b) => {
+      const distCm = (Math.hypot(b.p2.x - b.p1.x, b.p2.y - b.p1.y) / PX_PER_CM).toFixed(1);
+      return `
+        <div class="border border-rose-200 bg-rose-50/30 rounded-2xl overflow-hidden">
+          <div class="relative bg-white">
+            <canvas id="${b.id}" width="310" height="120" class="draw-canvas w-full h-auto block"></canvas>
+            <button onclick="resetC7Box('${b.id}')" class="no-print absolute top-2 right-2 text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 hover:bg-slate-200">Hapus Garis</button>
+          </div>
+          <div class="bg-amber-50/80 border-t border-rose-200 px-4 py-2.5 flex items-center justify-between text-sm">
+            <span class="font-semibold text-slate-700">${b.label} =</span>
+            <div class="flex items-center gap-1.5">
+              <input type="text" data-answer="${distCm}" data-tolerance="0.3" placeholder="..." class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-center text-sm" />
+              <span class="text-slate-600">cm</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    function drawC7Points(ctx, b) {
+      ctx.clearRect(0, 0, 310, 120);
+      [b.p1, b.p2].forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText(p.name, p.x - 4, p.y + 18);
+      });
+    }
+
+    function resetC7Box(id) {
+      const box = c7Boxes.find((x) => x.id === id);
+      const canvas = document.getElementById(id);
+      drawC7Points(canvas.getContext('2d'), box);
+    }
+
+    c7Boxes.forEach((b) => {
+      const canvas = document.getElementById(b.id);
+      const ctx = canvas.getContext('2d');
+      drawC7Points(ctx, b);
+
+      let drawing = false;
+      let start = null;
+
+      canvas.addEventListener('mousedown', (e) => {
+        drawing = true;
+        start = getCanvasPos(canvas, e);
+      });
+      canvas.addEventListener('mousemove', (e) => {
+        if (!drawing) return;
+        const pos = getCanvasPos(canvas, e);
+        drawC7Points(ctx, b);
+        ctx.beginPath();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      });
+      canvas.addEventListener('mouseup', () => (drawing = false));
+      canvas.addEventListener('mouseleave', () => (drawing = false));
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        drawing = true;
+        start = getCanvasPos(canvas, e);
+      }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const pos = getCanvasPos(canvas, e);
+        drawC7Points(ctx, b);
+        ctx.beginPath();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }, { passive: false });
+      canvas.addEventListener('touchend', () => (drawing = false));
+    });
+
+    // ---------------------------------------------------------
+    // 6. CHECK, RESET, & ANSWER KEY LOGIC
+    // ---------------------------------------------------------
+    function checkAllAnswers() {
+      let correct = 0;
+      let total = 0;
+
+      // Check Multiple Choice
+      document.querySelectorAll('[data-mc]').forEach((card) => {
+        total++;
+        const name = card.dataset.mc;
+        const ans = card.dataset.answer;
+        const selected = card.querySelector(`input[name="${name}"]:checked`);
+        card.querySelectorAll('.mc-opt').forEach((lbl) => {
+          lbl.classList.remove('option-correct', 'option-wrong');
+        });
+        if (selected) {
+          const parentLbl = selected.closest('.mc-opt');
+          if (selected.value === ans) {
+            correct++;
+            parentLbl.classList.add('option-correct');
+          } else {
+            parentLbl.classList.add('option-wrong');
+          }
+        }
+      });
+
+      // Check Text & Numeric Inputs
+      document.querySelectorAll('input[data-answer], input[data-answer-contains]').forEach((input) => {
+        total++;
+        input.classList.remove('input-correct', 'input-wrong');
+        const val = input.value.trim().toUpperCase().replace(',', '.');
+        if (!val) return;
+
+        if (input.dataset.answerContains) {
+          const required = input.dataset.answerContains.split(',');
+          const ok = required.every((r) => val.includes(r));
+          if (ok) {
+            correct++;
+            input.classList.add('input-correct');
+          } else {
+            input.classList.add('input-wrong');
+          }
+        } else {
+          const expected = input.dataset.answer.toUpperCase();
+          const alt = (input.dataset.alt || '').toUpperCase();
+          const tol = Number(input.dataset.tolerance || 0);
+
+          if (tol > 0 && !isNaN(Number(val)) && !isNaN(Number(expected))) {
+            if (Math.abs(Number(val) - Number(expected)) <= tol) {
+              correct++;
+              input.classList.add('input-correct');
+            } else {
+              input.classList.add('input-wrong');
+            }
+          } else if (val === expected || (alt && val === alt)) {
+            correct++;
+            input.classList.add('input-correct');
+          } else {
+            input.classList.add('input-wrong');
+          }
+        }
+      });
+
+      const scoreBox = document.getElementById('score-box');
+      scoreBox.classList.remove('hidden');
+      document.getElementById('score-text').textContent = `${correct} / ${total}`;
+      const badge = document.getElementById('score-badge');
+      if (correct === total) {
+        badge.textContent = 'Sempurna! ⭐';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+      } else if (correct >= total * 0.7) {
+        badge.textContent = 'Bagus Sekali!';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-800';
+      } else {
+        badge.textContent = 'Ayo Coba Lagi!';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      }
+    }
+
+    function resetAllAnswers() {
+      document.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
+      document.querySelectorAll('.mc-opt').forEach((lbl) => lbl.classList.remove('option-correct', 'option-wrong'));
+      document.querySelectorAll('input[data-answer], input[data-answer-contains]').forEach((i) => {
+        i.value = '';
+        i.classList.remove('input-correct', 'input-wrong');
+      });
+      document.getElementById('score-box').classList.add('hidden');
+      c6Clear();
+      c7Boxes.forEach((b) => resetC7Box(b.id));
+    }
+
+    function toggleAnswerKey() {
+      const panel = document.getElementById('answer-key-panel');
+      const hidden = panel.classList.toggle('hidden');
+      if (!hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  </script>
+</body>
+</html>
